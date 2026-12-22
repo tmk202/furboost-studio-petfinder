@@ -392,19 +392,20 @@ def generate_sponsor_bot_sessions(n: int = 24000, seed: int = 42) -> Tuple[pd.Da
 
     def _human_rows(k: int) -> List[Dict[str, Any]]:
         out = []
-        dwell = np.clip(rng.lognormal(4.0, 0.75, k), 8.0, 900.0)
-        apm = np.clip(rng.gamma(3.0, 2.2, k), 0.8, 22.0)
-        p_ent = np.clip(rng.normal(2.45, 0.48, k), 0.6, 3.9)
-        scroll = np.clip(rng.beta(3.5, 2.2, k), 0.05, 1.0)
-        ic_cv = np.clip(rng.normal(0.68, 0.24, k), 0.12, 2.2)
-        ip_1h = np.clip(rng.poisson(1.4, k), 1, 12)  # shared office/campus WiFi can reach 8-12!
-        dev_24h = rng.choice([1, 2, 3], size=k, p=[0.91, 0.07, 0.02])
-        webdriver = rng.random(k) < 0.002
-        uploaded = rng.random(k) < 0.86
-        tz_mysg = rng.random(k) < 0.84
-        burst_5m = rng.choice([0, 1, 2, 3], size=k, p=[0.78, 0.15, 0.05, 0.02])
-        ref_empty = rng.random(k) < 0.30
-        scr_anom = rng.random(k) < 0.02
+        dwell = np.clip(rng.lognormal(3.6, 0.95, k), 4.0, 900.0)
+        apm = np.clip(rng.gamma(2.5, 4.2, k), 0.8, 45.0)
+        p_ent = np.clip(rng.normal(2.15, 0.68, k), 0.15, 3.9)  # mobile touch users have lower pointer entropy!
+        scroll = np.clip(rng.beta(2.6, 2.4, k), 0.02, 1.0)
+        ic_cv = np.clip(rng.normal(0.58, 0.28, k), 0.06, 2.2)
+        # Shared university/office WiFi NAT creates occasional high-IP legitimate users
+        ip_1h = np.where(rng.random(k) < 0.08, rng.integers(8, 30, k), np.clip(rng.poisson(1.6, k), 1, 10))
+        dev_24h = rng.choice([1, 2, 3, 4], size=k, p=[0.84, 0.10, 0.04, 0.02])
+        webdriver = rng.random(k) < 0.008
+        uploaded = rng.random(k) < 0.72
+        tz_mysg = rng.random(k) < 0.78
+        burst_5m = rng.choice([0, 1, 2, 3, 5, 7], size=k, p=[0.66, 0.18, 0.08, 0.04, 0.025, 0.015])
+        ref_empty = rng.random(k) < 0.42
+        scr_anom = rng.random(k) < 0.06
         hr = rng.uniform(0.0, 24.0, k)
         for i in range(k):
             out.append({
@@ -435,19 +436,19 @@ def generate_sponsor_bot_sessions(n: int = 24000, seed: int = 42) -> Tuple[pd.Da
         # (a) Headless scripts
         for _ in range(k_head):
             out.append({
-                "dwell_seconds": float(np.clip(rng.exponential(5.5), 0.3, 35.0)),
-                "actions_per_min": float(np.clip(rng.normal(42.0, 14.0), 10.0, 115.0)),
-                "pointer_entropy": float(np.clip(rng.exponential(0.35), 0.0, 1.4)),
-                "scroll_depth_ratio": float(np.clip(rng.beta(0.6, 4.0), 0.0, 0.55)),
-                "inter_click_cv": float(np.clip(rng.normal(0.09, 0.06), 0.01, 0.45)),
-                "ip_sessions_1h": float(np.clip(rng.lognormal(2.5, 0.8), 2.0, 120.0)),
-                "device_accounts_24h": float(rng.integers(2, 22)),
-                "has_webdriver_flag": bool(rng.random() < 0.78),
-                "has_canvas_upload": bool(rng.random() < 0.15),
-                "timezone_is_my_sg": bool(rng.random() < 0.25),
-                "repeat_share_burst_5m": float(rng.integers(3, 30)),
-                "referrer_direct_empty": bool(rng.random() < 0.85),
-                "screen_aspect_anomalous": bool(rng.random() < 0.55),
+                "dwell_seconds": float(np.clip(rng.exponential(7.5), 0.5, 48.0)),
+                "actions_per_min": float(np.clip(rng.normal(38.0, 15.0), 8.0, 115.0)),
+                "pointer_entropy": float(np.clip(rng.exponential(0.55), 0.0, 1.9)),
+                "scroll_depth_ratio": float(np.clip(rng.beta(0.8, 3.2), 0.0, 0.70)),
+                "inter_click_cv": float(np.clip(rng.normal(0.14, 0.09), 0.01, 0.55)),
+                "ip_sessions_1h": float(np.clip(rng.lognormal(2.2, 0.9), 2.0, 120.0)),
+                "device_accounts_24h": float(rng.integers(1, 18)),
+                "has_webdriver_flag": bool(rng.random() < 0.62),
+                "has_canvas_upload": bool(rng.random() < 0.24),
+                "timezone_is_my_sg": bool(rng.random() < 0.35),
+                "repeat_share_burst_5m": float(rng.integers(2, 26)),
+                "referrer_direct_empty": bool(rng.random() < 0.80),
+                "screen_aspect_anomalous": bool(rng.random() < 0.48),
                 "session_hour_utc": float(rng.uniform(0.0, 24.0)),
                 "is_bot": 1,
                 "archetype": "headless_bot",
@@ -455,39 +456,39 @@ def generate_sponsor_bot_sessions(n: int = 24000, seed: int = 42) -> Tuple[pd.Da
         # (b) Click-farm bursts
         for _ in range(k_farm):
             out.append({
-                "dwell_seconds": float(np.clip(rng.normal(16.0, 8.0), 2.0, 60.0)),
-                "actions_per_min": float(np.clip(rng.normal(24.0, 8.0), 6.0, 75.0)),
-                "pointer_entropy": float(np.clip(rng.normal(1.35, 0.45), 0.2, 2.7)),
-                "scroll_depth_ratio": float(np.clip(rng.beta(1.2, 2.5), 0.0, 0.85)),
-                "inter_click_cv": float(np.clip(rng.normal(0.24, 0.12), 0.03, 0.8)),
-                "ip_sessions_1h": float(np.clip(rng.lognormal(3.2, 0.7), 6.0, 200.0)),
-                "device_accounts_24h": float(rng.integers(4, 35)),
-                "has_webdriver_flag": bool(rng.random() < 0.10),
-                "has_canvas_upload": bool(rng.random() < 0.25),
-                "timezone_is_my_sg": bool(rng.random() < 0.42),
-                "repeat_share_burst_5m": float(rng.integers(4, 28)),
-                "referrer_direct_empty": bool(rng.random() < 0.72),
+                "dwell_seconds": float(np.clip(rng.normal(22.0, 12.0), 3.0, 90.0)),
+                "actions_per_min": float(np.clip(rng.normal(22.0, 9.0), 5.0, 75.0)),
+                "pointer_entropy": float(np.clip(rng.normal(1.55, 0.55), 0.2, 3.0)),
+                "scroll_depth_ratio": float(np.clip(rng.beta(1.5, 2.2), 0.05, 0.90)),
+                "inter_click_cv": float(np.clip(rng.normal(0.32, 0.16), 0.04, 1.0)),
+                "ip_sessions_1h": float(np.clip(rng.lognormal(2.8, 0.85), 3.0, 180.0)),
+                "device_accounts_24h": float(rng.integers(2, 28)),
+                "has_webdriver_flag": bool(rng.random() < 0.08),
+                "has_canvas_upload": bool(rng.random() < 0.36),
+                "timezone_is_my_sg": bool(rng.random() < 0.52),
+                "repeat_share_burst_5m": float(rng.integers(2, 22)),
+                "referrer_direct_empty": bool(rng.random() < 0.68),
                 "screen_aspect_anomalous": bool(rng.random() < 0.18),
                 "session_hour_utc": float(rng.uniform(0.0, 24.0)),
                 "is_bot": 1,
                 "archetype": "click_farm",
             })
-        # (c) Stealth replay bots (hardest class!)
+        # (c) Stealth residential-proxy replay bots (hardest class, overlaps with mobile humans!)
         for _ in range(k_stealth):
             out.append({
-                "dwell_seconds": float(np.clip(rng.normal(38.0, 14.0), 8.0, 120.0)),
-                "actions_per_min": float(np.clip(rng.normal(14.5, 5.0), 4.0, 40.0)),
-                "pointer_entropy": float(np.clip(rng.normal(0.95, 0.42), 0.05, 2.3)),
-                "scroll_depth_ratio": float(np.clip(rng.beta(1.5, 2.2), 0.0, 0.95)),
-                "inter_click_cv": float(np.clip(rng.normal(0.14, 0.09), 0.01, 0.55)),
-                "ip_sessions_1h": float(np.clip(rng.lognormal(1.8, 0.75), 1.0, 45.0)),
-                "device_accounts_24h": float(rng.integers(1, 9)),
-                "has_webdriver_flag": bool(rng.random() < 0.04),
-                "has_canvas_upload": bool(rng.random() < 0.12),
-                "timezone_is_my_sg": bool(rng.random() < 0.55),
-                "repeat_share_burst_5m": float(rng.integers(1, 14)),
-                "referrer_direct_empty": bool(rng.random() < 0.78),
-                "screen_aspect_anomalous": bool(rng.random() < 0.38),
+                "dwell_seconds": float(np.clip(rng.normal(44.0, 22.0), 6.0, 160.0)),
+                "actions_per_min": float(np.clip(rng.normal(13.0, 6.0), 2.5, 42.0)),
+                "pointer_entropy": float(np.clip(rng.normal(1.38, 0.58), 0.05, 3.1)),
+                "scroll_depth_ratio": float(np.clip(rng.beta(1.8, 2.1), 0.02, 0.96)),
+                "inter_click_cv": float(np.clip(rng.normal(0.26, 0.17), 0.02, 1.1)),
+                "ip_sessions_1h": float(np.clip(rng.lognormal(1.3, 0.9), 1.0, 45.0)),
+                "device_accounts_24h": float(rng.integers(1, 7)),
+                "has_webdriver_flag": bool(rng.random() < 0.03),
+                "has_canvas_upload": bool(rng.random() < 0.34),
+                "timezone_is_my_sg": bool(rng.random() < 0.68),
+                "repeat_share_burst_5m": float(rng.integers(0, 10)),
+                "referrer_direct_empty": bool(rng.random() < 0.66),
+                "screen_aspect_anomalous": bool(rng.random() < 0.24),
                 "session_hour_utc": float(rng.uniform(0.0, 24.0)),
                 "is_bot": 1,
                 "archetype": "stealth_replay",
