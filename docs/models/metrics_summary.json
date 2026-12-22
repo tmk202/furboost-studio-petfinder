@@ -1,0 +1,243 @@
+{
+  "schema_version": "furboost-metrics-v1",
+  "training_mode": "ci_bootstrap_synthetic",
+  "generated_at_utc": "2026-12-22T10:43:09Z",
+  "bundle_sizes_bytes": {
+    "pawpularity_cv_model": 53977,
+    "adoption_risk_model": 56746,
+    "antibot_model": 42675,
+    "total_models_bytes": 153398,
+    "total_models_kb": 149.8
+  },
+  "model_1_pawpularity": {
+    "data_source": "CI/Bootstrap PetFinder-schema synthetic (2,400 rows)",
+    "n_rows": 2400,
+    "train_seconds": 0.59,
+    "cv_scheme": "5-Fold KFold",
+    "benchmarks": [
+      {
+        "model": "Mean Baseline (Dummy)",
+        "rmse": 19.5924
+      },
+      {
+        "model": "Ridge Regression (24 CV features)",
+        "rmse": 16.7451
+      },
+      {
+        "model": "LightGBM Compact (24 CV features — Deployed)",
+        "rmse": 16.4303
+      },
+      {
+        "model": "LightGBM Upper Bound (24 CV + 12 Manual Metadata)",
+        "rmse": 16.1539
+      }
+    ],
+    "spearman_cv_only": 0.541,
+    "max_python_json_parity_error": 7.02e-06,
+    "glowup_validation": {
+      "evaluated_photos": 975,
+      "mean_delta_dark_photos": 7.36,
+      "pct_improved_dark": 99.7,
+      "guardrail_note": "App only recommends Glow-Up when predicted delta >= +1.5 to avoid degrading already-bright portraits."
+    },
+    "top_features": [
+      {
+        "feature": "sharpness_focus_ratio",
+        "splits": 88
+      },
+      {
+        "feature": "luma_mean",
+        "splits": 83
+      },
+      {
+        "feature": "center_sharpness",
+        "splits": 63
+      },
+      {
+        "feature": "shadow_clip_ratio",
+        "splits": 56
+      },
+      {
+        "feature": "center_luma",
+        "splits": 45
+      },
+      {
+        "feature": "center_border_luma_diff",
+        "splits": 44
+      },
+      {
+        "feature": "dynamic_range",
+        "splits": 43
+      },
+      {
+        "feature": "highlight_clip_ratio",
+        "splits": 43
+      }
+    ]
+  },
+  "model_2_adoption_risk": {
+    "data_source": "CI/Bootstrap PetFinder-schema synthetic (3,600 rows)",
+    "n_rows": 3600,
+    "n_unique_rescuers": 412,
+    "longstay_base_rate": 0.2711,
+    "train_seconds": 1.13,
+    "cv_scheme": "5-Fold StratifiedGroupKFold(RescuerID)",
+    "benchmarks": [
+      {
+        "model": "Prior Dummy Baseline",
+        "roc_auc": 0.4986,
+        "pr_auc": 0.2704,
+        "brier": 0.1976,
+        "ece": 0.0
+      },
+      {
+        "model": "Logistic Regression (L2)",
+        "roc_auc": 0.7041,
+        "pr_auc": 0.4619,
+        "brier": 0.1774,
+        "ece": 0.0228
+      },
+      {
+        "model": "LightGBM Uncalibrated (GroupKFold)",
+        "roc_auc": 0.6903,
+        "pr_auc": 0.4332,
+        "brier": 0.1805,
+        "ece": 0.0157
+      },
+      {
+        "model": "LightGBM + Platt Calibrated (Deployed)",
+        "roc_auc": 0.6903,
+        "pr_auc": 0.4332,
+        "brier": 0.1804,
+        "ece": 0.0107
+      }
+    ],
+    "leakage_audit": {
+      "naive_stratified_kfold_roc_auc": 0.693,
+      "group_kfold_roc_auc": 0.6903,
+      "inflation_from_rescuer_leakage": 0.0026
+    },
+    "ordinal_qwk_groupkfold": 0.2152,
+    "subgroup_audit": [
+      {
+        "group": "Dogs",
+        "n": 1966,
+        "actual_longstay_rate": 0.2894,
+        "mean_predicted_risk": 0.2818,
+        "roc_auc": 0.6797,
+        "brier": 0.1887
+      },
+      {
+        "group": "Cats",
+        "n": 1634,
+        "actual_longstay_rate": 0.2491,
+        "mean_predicted_risk": 0.2584,
+        "roc_auc": 0.7001,
+        "brier": 0.1704
+      },
+      {
+        "group": "Dark/Black Coat",
+        "n": 872,
+        "actual_longstay_rate": 0.2901,
+        "mean_predicted_risk": 0.279,
+        "roc_auc": 0.6892,
+        "brier": 0.1873
+      },
+      {
+        "group": "Non-Klang Valley",
+        "n": 670,
+        "actual_longstay_rate": 0.3015,
+        "mean_predicted_risk": 0.29,
+        "roc_auc": 0.6872,
+        "brier": 0.1915
+      },
+      {
+        "group": "Senior (>=36m)",
+        "n": 230,
+        "actual_longstay_rate": 0.5217,
+        "mean_predicted_risk": 0.4739,
+        "roc_auc": 0.5672,
+        "brier": 0.2517
+      }
+    ],
+    "counterfactual_mean_risk_reduction_pct": 14.74,
+    "max_python_json_parity_error": 9.2e-07,
+    "top_features": [
+      {
+        "feature": "age_months",
+        "splits": 201
+      },
+      {
+        "feature": "photo_amt_capped",
+        "splits": 156
+      },
+      {
+        "feature": "desc_len_log1p",
+        "splits": 122
+      },
+      {
+        "feature": "is_mixed_breed",
+        "splits": 67
+      },
+      {
+        "feature": "is_dog",
+        "splits": 59
+      },
+      {
+        "feature": "sterilized_yes",
+        "splits": 53
+      },
+      {
+        "feature": "fee_log1p",
+        "splits": 44
+      },
+      {
+        "feature": "age_log1p",
+        "splits": 39
+      }
+    ]
+  },
+  "model_3_antibot": {
+    "data_source": "Documented Synthetic Telemetry Benchmark (24,000 sessions: 88% organic MY/SG, 12% headless + click-farm + stealth replay)",
+    "n_rows": 24000,
+    "train_seconds": 0.89,
+    "cv_scheme": "75/25 Temporal Holdout",
+    "benchmarks": [
+      {
+        "model": "Rule-Only Heuristic (webdriver/IP/burst)",
+        "roc_auc": 0.954,
+        "pr_auc": 0.9037
+      },
+      {
+        "model": "IsolationForest (Unsupervised)",
+        "roc_auc": 0.9989,
+        "pr_auc": 0.9925
+      },
+      {
+        "model": "LightGBM + Platt Calibrated (Deployed)",
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "f1_at_0_5": 1.0,
+        "fpr_at_95pct_bot_recall": 0.0
+      }
+    ],
+    "rm_fraud_saved_per_10k_shares": 2400.0,
+    "max_python_json_parity_error": 0.0
+  },
+  "unit_economics_per_1k_mau": {
+    "mau_baseline": 1000,
+    "n_trials": 5000,
+    "myr_per_usd": 4.4,
+    "monthly_hosting_cost_usd": 0.0,
+    "monthly_inference_cost_usd": 0.0,
+    "b2c_gross_rm_p50": 647.4,
+    "sponsor_match_rm_p50": 565.0,
+    "payment_fees_rm_p50": 30.3,
+    "net_shelter_funds_rm_p10": 863.48,
+    "net_shelter_funds_rm_p50": 1121.73,
+    "net_shelter_funds_rm_p90": 1408.45,
+    "net_shelter_funds_usd_p50": 254.94,
+    "net_to_animals_margin_pct_p50": 92.4,
+    "total_ops_cost_rm": 0.0
+  }
+}
