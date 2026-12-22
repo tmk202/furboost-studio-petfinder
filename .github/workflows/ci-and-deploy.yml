@@ -1,0 +1,74 @@
+name: FurBoost Studio CI & Bootstrap Verification
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      commit_bootstrap_models:
+        description: "Train synthetic bootstrap models and push to docs/models if models are missing"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  verify-pipeline-and-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install ML test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pandas scikit-learn lightgbm pillow
+
+      - name: Verify Kaggle notebook generation
+        run: |
+          python ml/build_notebook.py
+          python -c "import json; nb=json.load(open('notebooks/furboost_kaggle_pipeline.ipynb')); assert len(nb['cells']) >= 10; print('Notebook OK:', len(nb['cells']), 'cells')"
+
+      - name: Run synthetic training pipeline into temp dir & verify Node parity
+        run: |
+          if [ ! -f docs/models/pawpularity_cv_model.json ]; then
+            echo "docs/models missing — generating initial bootstrap models"
+            python ml/train_pipeline.py --mode synthetic --out-dir docs/models
+          else
+            echo "Existing docs/models found — verifying against committed models first"
+            node --test tests/test_parity.mjs
+            echo "Now verifying fresh pipeline execution in /tmp/test_models"
+            python ml/train_pipeline.py --mode synthetic --out-dir /tmp/test_models
+          fi
+          node --test tests/test_parity.mjs
+
+      - name: Upload trained bootstrap models as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: furboost-bootstrap-models
+          path: docs/models/
+          retention-days: 14
+
+      - name: Commit initial bootstrap models if requested and missing real Kaggle models
+        if: github.event.inputs.commit_bootstrap_models == 'true'
+        run: |
+          python ml/train_pipeline.py --mode synthetic --out-dir docs/models
+          node --test tests/test_parity.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/models/
+          git diff --cached --quiet || git commit -m "chore: populate verified CI bootstrap models (ready for Kaggle real-data drop-in)"
+          git push

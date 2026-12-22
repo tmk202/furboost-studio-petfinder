@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FurBoost Studio — AI Pet Passport & Shelter Rescue Flywheel | PetFinder.my AI Fur Good</title>
+  <meta name="description" content="100% browser-native AI Pet Passport & Shelter Boost platform built for PetFinder.my AI Fur Good. Zero server cost ($0.00/1k MAU), 3 coupled LightGBM models (<350 KB total)." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Transparent Provenance & Sandbox Compliance Strip -->
+  <div class="top-strip">
+    <div class="container top-strip-inner">
+      <div>
+        <strong>FurBoost Studio</strong> · PetFinder.my AI Fur Good (Team <code>TuNguyen</code>) · <em>Sandbox payments only (no live charges)</em>
+      </div>
+      <div class="strip-badges">
+        <span class="pill-dark pill-live" id="modelStatusPill">Loading browser ML models…</span>
+        <span class="pill-dark" id="bundleSizePill">Bundle: -- KB</span>
+        <span class="pill-dark">Hosting &amp; Inference: $0.00/mo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="brand-row">
+          <div class="brand-mark">🐾</div>
+          <div class="brand-eyebrow">Buy-One-Boost-One · Zero-Backend Browser ML</div>
+        </div>
+        <h1 class="hero-title">Turn Every Pet Owner’s Favorite Photo Into Micro-Funding for Overlooked Shelter Pets.</h1>
+        <p class="hero-sub">
+          Upload any fresh pet photo to get an instant <strong>browser-native Pawpularity score</strong>, 1-click <strong>Studio Glow-Up</strong> (+Δ lift), and a collectible <strong>Malaysia Pet Passport</strong>. Every RM 5–15 sandbox unlock funds the highest-risk shelter pet ranked by our leakage-free adoption survival model — protected from click-farm abuse by an on-device anti-bot filter.
+        </p>
+        <div class="hero-metrics">
+          <div class="metric-chip">
+            <div class="val" id="heroFundsVal">RM --</div>
+            <div class="lbl">Median net shelter funds / 1k MAU / mo</div>
+          </div>
+          <div class="metric-chip">
+            <div class="val">$0.00</div>
+            <div class="lbl">Monthly hosting &amp; ML inference cost</div>
+          </div>
+          <div class="metric-chip">
+            <div class="val" id="heroMarginVal">--%</div>
+            <div class="lbl">Net margin reaching animals</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <img src="assets/cover_banner.jpg" alt="FurBoost Studio Pet Passport & Charity Flywheel" />
+        <div class="hero-card-caption">
+          <span>3 LightGBM GBDTs in pure JS · 0 API keys</span>
+          <a href="#ledger-anchor" id="jumpLedgerLink">Inspect CV Benchmarks →</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="tabs-wrap" aria-label="FurBoost Studio Modules">
+    <div class="container tabs">
+      <button class="tab-btn active" data-tab="studio">
+        1. PawCard Studio <span class="tab-tag">B2C Paid · Model 1</span>
+      </button>
+      <button class="tab-btn" data-tab="shelter">
+        2. Shelter Boost Co-Pilot <span class="tab-tag">Free Rescuer · Model 2</span>
+      </button>
+      <button class="tab-btn" data-tab="antibot">
+        3. Sponsor Match &amp; Anti-Bot Lab <span class="tab-tag">Fraud Shield · Model 3</span>
+      </button>
+      <button class="tab-btn" data-tab="ledger">
+        4. PetFinder.my Widget &amp; Cost Ledger <span class="tab-tag">$0.00/mo · Benchmarks</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- ============================================================
+         TAB 1: PAWCARD STUDIO (B2C PAID MICRO-TOOL + MODEL 1 CV)
+         ============================================================ -->
+    <section class="tab-panel active" id="tab-studio">
+      <div class="grid-2">
+        <!-- Left column: Photo Upload, Live Model 1 Score, Glow-Up Comparison -->
+        <div>
+          <div class="card">
+            <h2 class="card-title">Upload Any Fresh Pet Photo — Instant On-Device AI Audit</h2>
+            <p class="card-sub">
+              Computes 24 pixel-level CV features on a 64×64 HTML5 Canvas and runs our trained LightGBM Pawpularity ensemble locally in &lt;15ms. Your photo never leaves your browser.
+            </p>
+
+            <div class="upload-zone" id="uploadZone" tabindex="0" role="button" aria-label="Upload a pet photo">
+              <strong>Drop a pet photo here, or click to upload (JPG / PNG / WebP)</strong>
+              <span>Works on any fresh dog or cat photo — zero server round-trip</span>
+              <input type="file" id="photoInput" accept="image/*" hidden />
+            </div>
+
+            <div class="sample-strip" aria-label="One-click test photos">
+              <button type="button" class="sample-btn active" data-sample="shelter">
+                <img src="assets/sample_shelter_dog.jpg" alt="Dim shelter dog sample" />
+                <span class="s-title">Kopi (Dim Shelter)</span>
+                <span class="s-sub">Tests big Glow-Up lift</span>
+              </button>
+              <button type="button" class="sample-btn" data-sample="cat">
+                <img src="assets/sample_kampung_cat.jpg" alt="Malaysian kampung cat sample" />
+                <span class="s-title">Oyen (Kampung Cat)</span>
+                <span class="s-sub">Crisp natural portrait</span>
+              </button>
+              <button type="button" class="sample-btn" data-sample="puppy">
+                <img src="assets/sample_puppy_portrait.jpg" alt="Sunny park puppy sample" />
+                <span class="s-title">Milo (Park Puppy)</span>
+                <span class="s-sub">Wide outdoor shot</span>
+              </button>
+            </div>
+
+            <div class="compare-grid">
+              <div class="photo-box">
+                <span class="photo-badge">Original Photo</span>
+                <img id="origPreviewImg" src="assets/sample_shelter_dog.jpg" alt="Original uploaded pet" />
+                <span class="photo-score-tag" id="origScoreTag">Score: --</span>
+              </div>
+              <div class="photo-box">
+                <span class="photo-badge">Studio Glow-Up (Auto)</span>
+                <canvas id="enhancedCanvas"></canvas>
+                <span class="photo-score-tag" id="enhScoreTag">Score: --</span>
+              </div>
+            </div>
+
+            <div class="score-banner">
+              <div>
+                <div style="font-size:12px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;">Model 1 Pawpularity Prediction</div>
+                <div style="display:flex;align-items:baseline;gap:10px;margin-top:4px;">
+                  <span class="score-big" id="activeScoreNum">--</span>
+                  <span style="color:var(--ink-muted);font-weight:600;">/ 100</span>
+                  <span class="delta-pill delta-pos" id="glowupDeltaPill">+0.0 Glow-Up Lift</span>
+                </div>
+                <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;" id="glowupGuardrailNote">
+                  Measuring pixel lighting, focus separation &amp; background clutter…
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline" id="togglePhotoSourceBtn">Using: Studio Glow-Up</button>
+              </div>
+            </div>
+
+            <div class="diag-list" id="photoDiagnostics"></div>
+
+            <div style="margin-top:16px;">
+              <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--ink-muted);">
+                Exact Tree-Path Feature Drivers (Model 1 Explanation)
+              </div>
+              <div class="driver-list" id="model1Drivers"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right column: Collectible Pet Passport Customizer + Buy-One-Boost-One Sandbox Checkout -->
+        <div>
+          <div class="card">
+            <h2 class="card-title">Collectible Malaysia Pet Passport &amp; PawCard</h2>
+            <p class="card-sub">
+              Free watermarked preview for viral sharing. Unlock the crisp 900×1180 HD PNG (sandbox RM 5–15) to trigger a verified shelter micro-grant.
+            </p>
+
+            <div class="pawcard-stage">
+              <canvas id="pawcardCanvas"></canvas>
+            </div>
+
+            <div class="form-grid" style="margin-top:14px;">
+              <div class="field">
+                <label for="cardPetName">Pet Name</label>
+                <input type="text" id="cardPetName" value="Kopi" maxlength="22" />
+              </div>
+              <div class="field">
+                <label for="cardPetCity">City / State</label>
+                <input type="text" id="cardPetCity" value="Petaling Jaya, MY" maxlength="24" />
+              </div>
+              <div class="field field-full">
+                <label for="cardPetTitle">Passport Title / Vibe</label>
+                <input type="text" id="cardPetTitle" value="Certified Kampung Best Boy" maxlength="38" />
+              </div>
+              <div class="field">
+                <label for="cardTheme">Passport Edition</label>
+                <select id="cardTheme">
+                  <option value="terracotta">Terracotta Heritage</option>
+                  <option value="emerald">Tropical Rainforest</option>
+                  <option value="sunset">Golden Sunset</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="paymentRail">Simulated Malaysian Payment Rail</label>
+                <select id="paymentRail">
+                  <option value="DuitNow QR (Sandbox)">DuitNow QR (Sandbox)</option>
+                  <option value="Touch 'n Go eWallet (Sandbox)">Touch 'n Go eWallet (Sandbox)</option>
+                  <option value="FPX / Stripe MY (Sandbox)">FPX / Card (Sandbox)</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-top:14px;font-size:12.5px;font-weight:700;color:var(--ink-muted);">
+              Choose Buy-One-Boost-One Micro-Unlock Tier (Simulated — No Live Charge):
+            </div>
+            <div class="tier-row" id="tierRow">
+              <button type="button" class="tier-btn" data-rm="5">
+                <span class="rm">RM 5</span>
+                <span class="desc">HD Card + 3-Day Kibble</span>
+              </button>
+              <button type="button" class="tier-btn active" data-rm="10">
+                <span class="rm">RM 10</span>
+                <span class="desc">HD + Deworming Grant</span>
+              </button>
+              <button type="button" class="tier-btn" data-rm="15">
+                <span class="rm">RM 15</span>
+                <span class="desc">HD + Vaccine Co-Pay</span>
+              </button>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+              <button type="button" class="btn btn-primary" id="unlockHdBtn" style="flex:1;">
+                Simulate RM 10 Unlock &amp; Match Shelter Pet
+              </button>
+              <button type="button" class="btn btn-outline" id="downloadCardBtn">
+                Download PNG
+              </button>
+            </div>
+
+            <div class="receipt-box hidden" id="sandboxReceiptBox"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 2: SHELTER BOOST CO-PILOT (FREE RESCUER TOOL + MODEL 2)
+         ============================================================ -->
+    <section class="tab-panel" id="tab-shelter">
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <h2 class="card-title">Shelter Boost Co-Pilot — Listing Risk &amp; Counterfactual Uplift</h2>
+            <p class="card-sub">
+              100% free tool for Malaysian shelters &amp; independent rescuers. Powered by Model 2 (Platt-calibrated LightGBM trained with strict <code>StratifiedGroupKFold(RescuerID)</code> to prevent rescuer-ID leakage).
+            </p>
+
+            <div class="form-grid" id="shelterForm">
+              <div class="field">
+                <label for="sType">Species</label>
+                <select id="sType">
+                  <option value="1">Dog</option>
+                  <option value="2">Cat</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sAge">Age (Months): <strong id="sAgeVal">44</strong></label>
+                <input type="range" id="sAge" min="1" max="120" value="44" />
+              </div>
+              <div class="field">
+                <label for="sBreed">Breed Category</label>
+                <select id="sBreed">
+                  <option value="307">Mixed / Kampung Breed</option>
+                  <option value="103">Pure / Recognizable Breed</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sColor">Primary Coat Color</label>
+                <select id="sColor">
+                  <option value="1">Black / Dark Coat</option>
+                  <option value="2" selected>Brown / Tan</option>
+                  <option value="4">Cream / Ginger / Light</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sState">Malaysian State</label>
+                <select id="sState">
+                  <option value="41326" selected>Selangor (Klang Valley)</option>
+                  <option value="41401">Kuala Lumpur (Klang Valley)</option>
+                  <option value="41336">Johor (Non-KV)</option>
+                  <option value="41327">Penang (Non-KV)</option>
+                  <option value="41330">Perak (Non-KV)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sSize">Maturity Size</label>
+                <select id="sSize">
+                  <option value="1">Small</option>
+                  <option value="2" selected>Medium</option>
+                  <option value="3">Large</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sVacc">Vaccinated</label>
+                <select id="sVacc">
+                  <option value="1">Yes</option>
+                  <option value="2" selected>No</option>
+                  <option value="3">Not Sure</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sDeworm">Dewormed</label>
+                <select id="sDeworm">
+                  <option value="1">Yes</option>
+                  <option value="2" selected>No</option>
+                  <option value="3">Not Sure</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sSteril">Sterilized (Spayed/Neutered)</label>
+                <select id="sSteril">
+                  <option value="1">Yes</option>
+                  <option value="2" selected>No</option>
+                  <option value="3">Not Sure</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sHealth">Health Condition</label>
+                <select id="sHealth">
+                  <option value="1" selected>Healthy</option>
+                  <option value="2">Minor Injury / Recovering</option>
+                  <option value="3">Serious Medical Need</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sPhotos">Listing Photos: <strong id="sPhotosVal">1</strong></label>
+                <input type="range" id="sPhotos" min="0" max="10" value="1" />
+              </div>
+              <div class="field">
+                <label for="sFee">Adoption Fee (RM): <strong id="sFeeVal">100</strong></label>
+                <input type="range" id="sFee" min="0" max="300" step="25" value="100" />
+              </div>
+              <div class="field field-full">
+                <label for="sDesc">Listing Description</label>
+                <textarea id="sDesc">Rescued brown kampung dog found near workshop. Quiet.</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Buy-One-Boost-One Marginal-Need Allocation Queue</h2>
+            <p class="card-sub">
+              Click any demo shelter pet (synthetic PetFinder-schema profiles — zero scraped data) to load into the simulator. PawCard proceeds automatically route to the highest priority score (<code>0.65 × Long-Stay Risk + 0.35 × Actionable Uplift</code>).
+            </p>
+            <div class="queue-list" id="shelterQueueList"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <h2 class="card-title">Calibrated Long-Stay Risk &amp; Counterfactual Plan</h2>
+            <p class="card-sub">
+              Predicts <code>P(AdoptionSpeed == 4)</code> (unadopted after 100 days), then holds immutable traits fixed (age, breed, coat) to quantify actionable shelter interventions.
+            </p>
+
+            <div class="score-banner">
+              <div>
+                <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--ink-muted);">Current Calibrated 100-Day Unadopted Risk</div>
+                <div style="display:flex;align-items:baseline;gap:12px;margin-top:4px;">
+                  <span class="score-big" id="shelterRiskPct">--%</span>
+                  <span class="delta-pill delta-pos" id="shelterDropBadge">Up to -0.0 pts reducible</span>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:12px;color:var(--ink-muted);">Post-Intervention Risk</div>
+                <div style="font-size:22px;font-weight:800;color:var(--sage);" id="shelterPostRisk">--%</div>
+              </div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--ink-muted);margin-bottom:8px;">
+                Ranked Counterfactual Interventions (Immutable Traits Held Fixed)
+              </div>
+              <div id="counterfactualList"></div>
+            </div>
+
+            <div style="margin-top:18px;">
+              <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--ink-muted);">
+                Exact Model 2 Tree-Path Attributions (Log-Odds Drivers)
+              </div>
+              <div class="driver-list" id="model2Drivers"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 3: SPONSOR MATCH & ANTI-BOT LAB (MODEL 3)
+         ============================================================ -->
+    <section class="tab-panel" id="tab-antibot">
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title">Corporate Sponsor-Match Anti-Bot Lab (Model 3)</h2>
+          <p class="card-sub">
+            Corporate pet-care sponsors match every <em>verified human</em> PawCard share with RM 2.00 for shelters. Test how our compact on-device LightGBM fraud filter separates real Malaysians (including shared office WiFi!) from headless scripts, click-farms, and stealth replay bots.
+          </p>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+            <button type="button" class="btn btn-outline bot-preset" data-preset="organic">Organic Pet Owner</button>
+            <button type="button" class="btn btn-outline bot-preset" data-preset="office">Shared Office WiFi (Human)</button>
+            <button type="button" class="btn btn-outline bot-preset" data-preset="farm">Click-Farm Burst</button>
+            <button type="button" class="btn btn-outline bot-preset" data-preset="stealth">Stealth Replay Bot</button>
+          </div>
+
+          <div class="form-grid" id="botForm">
+            <div class="field">
+              <label for="bDwell">Dwell Time (sec): <strong id="bDwellVal">62</strong></label>
+              <input type="range" id="bDwell" min="1" max="240" value="62" />
+            </div>
+            <div class="field">
+              <label for="bApm">Actions / Min: <strong id="bApmVal">6</strong></label>
+              <input type="range" id="bApm" min="1" max="100" value="6" />
+            </div>
+            <div class="field">
+              <label for="bEntropy">Pointer Entropy: <strong id="bEntropyVal">2.50</strong></label>
+              <input type="range" id="bEntropy" min="0" max="3.8" step="0.05" value="2.5" />
+            </div>
+            <div class="field">
+              <label for="bCv">Inter-Click Timing CV: <strong id="bCvVal">0.68</strong></label>
+              <input type="range" id="bCv" min="0.01" max="1.6" step="0.02" value="0.68" />
+            </div>
+            <div class="field">
+              <label for="bIp">IP Sessions (1 hr): <strong id="bIpVal">1</strong></label>
+              <input type="range" id="bIp" min="1" max="80" value="1" />
+            </div>
+            <div class="field">
+              <label for="bBurst">Share Bursts (5 min): <strong id="bBurstVal">1</strong></label>
+              <input type="range" id="bBurst" min="0" max="25" value="1" />
+            </div>
+            <div class="field">
+              <label for="bDev">Device Accounts (24 hr): <strong id="bDevVal">1</strong></label>
+              <input type="range" id="bDev" min="1" max="25" value="1" />
+            </div>
+            <div class="field">
+              <label for="bScroll">Scroll Depth: <strong id="bScrollVal">0.72</strong></label>
+              <input type="range" id="bScroll" min="0" max="1" step="0.05" value="0.72" />
+            </div>
+            <div class="field">
+              <label><input type="checkbox" id="bWebdriver" /> <code>navigator.webdriver</code> flag detected</label>
+            </div>
+            <div class="field">
+              <label><input type="checkbox" id="bUpload" checked /> Genuine Canvas photo uploaded</label>
+            </div>
+            <div class="field">
+              <label><input type="checkbox" id="bTz" checked /> MY/SG timezone (UTC+8)</label>
+            </div>
+            <div class="field">
+              <label><input type="checkbox" id="bAnom" /> Headless/anomalous screen aspect</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Real-Time Verification Decision &amp; Budget Protection</h2>
+          <p class="card-sub">
+            Thresholds calibrated on 24,000 documented sessions: <code>&lt;0.30</code> Auto-Approve RM 2 Sponsor Match · <code>0.30–0.50</code> Step-Up Challenge · <code>&ge;0.50</code> Block Fraud.
+          </p>
+
+          <div class="verdict-box verdict-approve" id="botVerdictBox">
+            <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;" id="botVerdictLabel">VERIFIED HUMAN — RM 2.00 MATCH APPROVED</div>
+            <div style="font-size:32px;font-weight:800;margin:6px 0;" id="botProbNum">0.0% bot risk</div>
+            <div style="font-size:13px;" id="botVerdictReason">Natural dwell, organic pointer entropy, genuine Canvas upload.</div>
+          </div>
+
+          <div class="grid-2-equal" style="margin-bottom:14px;">
+            <div class="metric-chip">
+              <div class="val" id="botSavedVal">RM --</div>
+              <div class="lbl">Sponsor fraud blocked / 10k shares</div>
+            </div>
+            <div class="metric-chip">
+              <div class="val" id="botFprVal">--%</div>
+              <div class="lbl">Human False Positive Rate @ 95% bot recall</div>
+            </div>
+          </div>
+
+          <div style="font-size:12px;font-weight:700;text-transform:uppercase;color:var(--ink-muted);">
+            Exact Model 3 Tree-Path Attributions
+          </div>
+          <div class="driver-list" id="model3Drivers"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 4: PETFINDER.MY EMBED WIDGET, BENCHMARKS & COST LEDGER
+         ============================================================ -->
+    <section class="tab-panel" id="tab-ledger">
+      <div id="ledger-anchor"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h2 class="card-title">1-Line Embeddable PetFinder.my Listing Widget</h2>
+          <p class="card-sub">
+            Zero backend rewrite for PetFinder.my. Drop a single tag onto any shelter listing page to activate Buy-One-Boost-One micro-funding directly inline.
+          </p>
+          <div data-furboost-widget data-pet-name="Kopi" data-risk="0.68" data-goal="90" data-raised="40"></div>
+          <pre class="code-box" style="margin-top:14px;">&lt;div data-furboost-widget data-pet-name="Kopi" data-risk="0.68" data-goal="90"&gt;&lt;/div&gt;
+&lt;script src="https://tmk202.github.io/furboost-studio-petfinder/js/widget.js" defer&gt;&lt;/script&gt;</pre>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Budget Deployment Architecture &amp; Monthly Cost Ledger</h2>
+          <p class="card-sub">
+            Designed explicitly for the <strong>Budget Deployment Award ($5,000)</strong>: zero GPUs, zero LLM APIs, zero server maintenance.
+          </p>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Cost Line (per 1,000 MAU / mo)</th>
+                <th>Typical LLM / GPU App</th>
+                <th>FurBoost Studio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Web Hosting &amp; Global CDN</td>
+                <td>$20 – $40 / mo</td>
+                <td><strong>$0.00 / mo</strong> (GitHub / CF Pages)</td>
+              </tr>
+              <tr>
+                <td>CV + Adoption + Anti-Bot Inference</td>
+                <td>$45 – $180 / mo (API/GPU)</td>
+                <td><strong>$0.00 / mo</strong> (Browser JS + Canvas)</td>
+              </tr>
+              <tr>
+                <td>Shipped ML Payload (3 GBDT Models)</td>
+                <td>Server-only / 100+ MB</td>
+                <td><strong id="ledgerBundleKb">-- KB</strong> total JSON</td>
+              </tr>
+              <tr>
+                <td>Payment Gateway (DuitNow / FPX)</td>
+                <td>~2.0% + RM 0.25 / tx</td>
+                <td>~1.8% + RM 0.25 / paid tx only</td>
+              </tr>
+              <tr>
+                <td><strong>Median Net Raised for Shelters</strong></td>
+                <td>Eroded by fixed burn</td>
+                <td><strong id="ledgerNetRaised">RM -- (~$--) / mo</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <h2 class="card-title">Verified Notebook Benchmarks, Leakage Audit &amp; Subgroup Fairness</h2>
+        <p class="card-sub" id="benchmarkProvenanceText">
+          Loaded dynamically from <code>docs/models/metrics_summary.json</code> exported directly by our Kaggle Notebook.
+        </p>
+
+        <div class="grid-3">
+          <div>
+            <h3 style="font-size:15px;margin:0 0 8px;">Model 1 · Pawpularity CV (5-Fold RMSE)</h3>
+            <table class="data-table" id="tblM1"></table>
+          </div>
+          <div>
+            <h3 style="font-size:15px;margin:0 0 8px;">Model 2 · Adoption Risk (GroupKFold RescuerID)</h3>
+            <table class="data-table" id="tblM2"></table>
+          </div>
+          <div>
+            <h3 style="font-size:15px;margin:0 0 8px;">Model 3 · Anti-Bot Filter (Temporal Holdout)</h3>
+            <table class="data-table" id="tblM3"></table>
+          </div>
+        </div>
+
+        <div class="grid-2-equal" style="margin-top:18px;">
+          <div>
+            <h3 style="font-size:15px;margin:0 0 8px;">RescuerID Leakage Proof (Why GroupKFold Matters)</h3>
+            <div id="leakageAuditBox" class="receipt-box" style="margin-top:0;background:var(--amber-soft);border-color:var(--amber);"></div>
+          </div>
+          <div>
+            <h3 style="font-size:15px;margin:0 0 8px;">Model 2 Subgroup Calibration Audit</h3>
+            <table class="data-table" id="tblSubgroups"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;">
+      <div>
+        <strong>FurBoost Studio</strong> — Built by Team <code>TuNguyen</code> for the <strong>PetFinder.my AI Fur Good</strong> Kaggle Hackathon. MIT License (code) · CC BY 4.0 (docs).
+      </div>
+      <div>
+        Zero PetFinder.my scraping · 100% simulated sandbox payments · All inference local in browser.
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+  <script src="js/widget.js" defer></script>
+</body>
+</html>
