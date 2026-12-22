@@ -144,20 +144,48 @@ def _apply_deterministic_glowup_pil(img: Image.Image) -> Image.Image:
 
 
 def find_kaggle_datasets() -> Tuple[Optional[Path], Optional[Path]]:
-    """Locate official PetFinder.my datasets in Kaggle /kaggle/input."""
+    """Locate official PetFinder.my datasets anywhere under /kaggle/input (handles nested mounts)."""
     base = Path("/kaggle/input")
     if not base.exists():
         return None, None
-    adopt_dir = None
-    pawp_dir = None
-    for child in sorted(base.iterdir()):
-        name = child.name.lower()
-        if "adoption" in name and (child / "train" / "train.csv").exists():
-            adopt_dir = child
-        elif "adoption" in name and (child / "train.csv").exists():
-            adopt_dir = child
-        if "pawpularity" in name and (child / "train.csv").exists():
-            pawp_dir = child
+    adopt_dir: Optional[Path] = None
+    pawp_dir: Optional[Path] = None
+
+    # Walk up to depth 4 to handle /kaggle/input/petfinder-ai-fur-good/petfinder-adoption-prediction
+    # and /kaggle/input/competitions/petfinder-ai-fur-good/...
+    for root, dirs, files in os.walk(base):
+        depth = len(Path(root).relative_to(base).parts)
+        if depth > 4:
+            dirs[:] = []
+            continue
+        p = Path(root)
+        name_low = p.name.lower()
+        if adopt_dir is None:
+            if (p / "train" / "train.csv").exists() and ("adoption" in str(p).lower() or "petfinder" in str(p).lower()):
+                try:
+                    cols = pd.read_csv(p / "train" / "train.csv", nrows=1).columns
+                    if "AdoptionSpeed" in cols:
+                        adopt_dir = p
+                except Exception:
+                    pass
+            elif "train.csv" in files and p.name != "train":
+                try:
+                    cols = pd.read_csv(p / "train.csv", nrows=1).columns
+                    if "AdoptionSpeed" in cols:
+                        adopt_dir = p
+                except Exception:
+                    pass
+        if pawp_dir is None and "train.csv" in files and (p / "train").is_dir():
+            try:
+                cols = pd.read_csv(p / "train.csv", nrows=1).columns
+                if "Pawpularity" in cols:
+                    pawp_dir = p
+            except Exception:
+                pass
+        if adopt_dir is not None and pawp_dir is not None:
+            break
+
+    print(f"[FurBoost] Dataset discovery -> adopt_dir={adopt_dir}, pawp_dir={pawp_dir}")
     return adopt_dir, pawp_dir
 
 
@@ -518,17 +546,26 @@ def train_model_1_pawpularity(
     sample_images: List[Image.Image] = []
 
     if use_real and pawp_dir is not None:
+        from concurrent.futures import ThreadPoolExecutor
+
         df = pd.read_csv(pawp_dir / "train.csv")
         if max_images is not None and len(df) > max_images:
             df = df.sample(n=max_images, random_state=42).reset_index(drop=True)
         img_dir = pawp_dir / "train"
-        feats_list = []
-        for idx, pet_id in enumerate(df["Id"].tolist()):
+        pet_ids = df["Id"].tolist()
+
+        def _proc_one(pet_id: str) -> Dict[str, float]:
             p = img_dir / f"{pet_id}.jpg"
             with Image.open(p) as im:
-                feats_list.append(extract_cv_features_from_pil(im))
-                if idx < 250:
-                    sample_images.append(im.convert("RGB").copy())
+                return extract_cv_features_from_pil(im)
+
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            feats_list = list(ex.map(_proc_one, pet_ids))
+
+        for pet_id in pet_ids[:250]:
+            with Image.open(img_dir / f"{pet_id}.jpg") as im:
+                sample_images.append(im.convert("RGB").copy())
+
         X_cv = pd.DataFrame(feats_list)[CV_FEATURE_NAMES]
         X_meta = df[PAWPULARITY_META_COLS].astype(float)
         y = df["Pawpularity"].to_numpy(dtype=float)
@@ -548,15 +585,16 @@ def train_model_1_pawpularity(
 
     lgb_params = dict(
         objective="regression",
-        n_estimators=90,
-        learning_rate=0.055,
-        num_leaves=12,
-        max_depth=4,
-        min_child_samples=35,
-        subsample=0.8,
-        colsample_bytree=0.8,
-        reg_alpha=1.0,
-        reg_lambda=2.0,
+        n_estimators=45,
+        learning_rate=0.03,
+        num_leaves=7,
+        max_depth=3,
+        min_child_samples=120,
+        subsample=0.75,
+        subsample_freq=1,
+        colsample_bytree=0.7,
+        reg_alpha=5.0,
+        reg_lambda=25.0,
         random_state=42,
         verbose=-1,
     )

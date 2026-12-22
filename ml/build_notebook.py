@@ -88,15 +88,20 @@ else:
 When both `petfinder-adoption-prediction` and `petfinder-pawpularity-score` are attached in `/kaggle/input/`, `--mode auto` trains on **all 9,912 real Pawpularity photos** and **all 14,993 real Adoption Prediction profiles** (~2–3 minutes on Kaggle CPU)."""
         ),
         code_cell(
-            """import subprocess, pathlib
+            """import subprocess, pathlib, shutil
 
 OUT_DIR = "/kaggle/working/furboost_models" if pathlib.Path("/kaggle/working").exists() else "furboost_models"
-cmd = [sys.executable, "furboost_ml/train_pipeline.py", "--mode", "auto", "--out-dir", OUT_DIR]
+mode = "kaggle" if pathlib.Path("/kaggle/input").exists() else "auto"
+cmd = [sys.executable, "furboost_ml/train_pipeline.py", "--mode", mode, "--out-dir", OUT_DIR]
 print("Running:", " ".join(cmd))
 subprocess.run(cmd, check=True)
 
 with open(pathlib.Path(OUT_DIR) / "metrics_summary.json", "r", encoding="utf-8") as f:
     summary = json.load(f)
+
+if pathlib.Path("/kaggle/working").exists():
+    for fp in pathlib.Path(OUT_DIR).glob("*.json"):
+        shutil.copy2(fp, pathlib.Path("/kaggle/working") / fp.name)
 
 print("\\nTraining mode:", summary["training_mode"])
 print("Total exported 3-model JSON bundle:", summary["bundle_sizes_bytes"]["total_models_kb"], "KB")"""
@@ -130,22 +135,31 @@ display(pd.DataFrame([summary["unit_economics_per_1k_mau"]]).T.rename(columns={0
             """fig, axes = plt.subplots(2, 2, figsize=(13, 9))
 fig.patch.set_facecolor("#FAF6F0")
 
-# Panel 1: Model 1 RMSE ablation
+# Panel 1: Model 1 RMSE ablation (zoomed so differences are clearly readable)
 m1_df = pd.DataFrame(summary["model_1_pawpularity"]["benchmarks"])
-axes[0, 0].barh(m1_df["model"], m1_df["rmse"], color=["#B8B0A6", "#D99B66", "#C85A32", "#2F5D50"])
+short_m1 = ["Mean Dummy", "Ridge (24 CV)", "LightGBM (24 CV)", "LGBM (CV+Meta)"]
+m1_vals = list(m1_df["rmse"])
+axes[0, 0].barh(short_m1, m1_vals, color=["#B8B0A6", "#D99B66", "#2F5D50", "#1E4238"])
 axes[0, 0].invert_yaxis()
+lo = min(m1_vals) - 0.12
+hi = max(m1_vals) + 0.18
+axes[0, 0].set_xlim(lo, hi)
+for idx, val in enumerate(m1_vals):
+    axes[0, 0].text(val + 0.012, idx, f"{val:.4f}", va="center", fontsize=9, fontweight="bold")
 axes[0, 0].set_title("Model 1: Pawpularity 5-Fold RMSE (Lower is Better)")
 axes[0, 0].set_xlabel("RMSE (Pawpularity Points)")
 
 # Panel 2: Model 2 ROC-AUC & RescuerID Leakage Proof
 m2_df = pd.DataFrame(summary["model_2_adoption_risk"]["benchmarks"])
 leak_val = summary["model_2_adoption_risk"]["leakage_audit"]["naive_stratified_kfold_roc_auc"]
-labels = list(m2_df["model"]) + ["Naive StratifiedKFold (LEAKY!)"]
+short_m2 = ["Prior Dummy", "LogReg (L2)", "LGBM Raw", "LGBM + Platt", "Naive KFold (LEAKY!)"]
 vals = list(m2_df["roc_auc"]) + [leak_val]
 colors = ["#B8B0A6", "#D99B66", "#5E8C7D", "#2F5D50", "#B9382C"]
-axes[0, 1].barh(labels, vals, color=colors)
+axes[0, 1].barh(short_m2, vals, color=colors)
 axes[0, 1].invert_yaxis()
-axes[0, 1].set_xlim(0.45, max(vals) + 0.05)
+axes[0, 1].set_xlim(0.45, max(vals) + 0.08)
+for idx, val in enumerate(vals):
+    axes[0, 1].text(val + 0.008, idx, f"{val:.4f}", va="center", fontsize=9, fontweight="bold")
 axes[0, 1].set_title("Model 2: Adoption Risk ROC-AUC & RescuerID Leakage Audit")
 axes[0, 1].set_xlabel("ROC-AUC")
 
@@ -156,19 +170,20 @@ w = 0.36
 axes[1, 0].bar(x - w/2, sg_df["actual_longstay_rate"], width=w, label="Actual Long-Stay Rate", color="#C85A32")
 axes[1, 0].bar(x + w/2, sg_df["mean_predicted_risk"], width=w, label="Calibrated Mean Pred", color="#2F5D50")
 axes[1, 0].set_xticks(x)
-axes[1, 0].set_xticklabels(sg_df["group"], rotation=15, ha="right")
+axes[1, 0].set_xticklabels(sg_df["group"], rotation=15, ha="right", fontsize=8.5)
 axes[1, 0].set_title("Model 2: Subgroup Calibration Fairness Audit")
 axes[1, 0].set_ylabel("P(AdoptionSpeed == 4)")
-axes[1, 0].legend()
+axes[1, 0].legend(fontsize=8.5)
 
-# Panel 4: Bundle Footprint & Monthly Operating Cost Comparison
+# Panel 4: Net Shelter Funds Raised (Monte Carlo 5,000 trials / 1,000 MAU)
 econ = summary["unit_economics_per_1k_mau"]
-cats = ["P10 Conservative", "P50 Base Case", "P90 Viral Case"]
+cats = ["P10\\nConservative", "P50\\nBase Case", "P90\\nViral Case"]
 funds = [econ["net_shelter_funds_rm_p10"], econ["net_shelter_funds_rm_p50"], econ["net_shelter_funds_rm_p90"]]
-axes[1, 1].bar(cats, funds, color=["#D99B66", "#2F5D50", "#C85A32"])
+axes[1, 1].bar(cats, funds, color=["#D99B66", "#2F5D50", "#C85A32"], width=0.55)
+axes[1, 1].set_ylim(0, max(funds) * 1.18)
 for idx, val in enumerate(funds):
-    axes[1, 1].text(idx, val + 25, f"RM {val:,.0f}", ha="center", fontweight="bold")
-axes[1, 1].set_title("Net Shelter Funds Raised / 1,000 MAU / Month (Hosting = $0.00)")
+    axes[1, 1].text(idx, val + max(funds) * 0.025, f"RM {val:,.0f}", ha="center", fontweight="bold")
+axes[1, 1].set_title("Net Shelter Funds / 1,000 MAU / Mo (Hosting = $0.00)")
 axes[1, 1].set_ylabel("MYR (RM) / Month")
 
 plt.tight_layout()

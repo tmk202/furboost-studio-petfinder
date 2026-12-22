@@ -1,0 +1,17 @@
+{
+  "id": "mocnguyenvn/furboost-studio-petfinder-ai-fur-good-ml-pipeline",
+  "title": "FurBoost Studio PetFinder AI Fur Good ML Pipeline",
+  "code_file": "furboost_kaggle_pipeline.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "false",
+  "enable_gpu": "false",
+  "enable_tpu": "false",
+  "enable_internet": "false",
+  "dataset_sources": [],
+  "competition_sources": [
+    "petfinder-ai-fur-good"
+  ],
+  "kernel_sources": [],
+  "model_sources": []
+}
