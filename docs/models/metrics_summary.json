@@ -1,18 +1,18 @@
 {
   "schema_version": "furboost-metrics-v1",
   "training_mode": "ci_bootstrap_synthetic",
-  "generated_at_utc": "2026-12-22T10:43:09Z",
+  "generated_at_utc": "2026-12-22T10:45:19Z",
   "bundle_sizes_bytes": {
     "pawpularity_cv_model": 53977,
     "adoption_risk_model": 56746,
-    "antibot_model": 42675,
-    "total_models_bytes": 153398,
-    "total_models_kb": 149.8
+    "antibot_model": 43438,
+    "total_models_bytes": 154161,
+    "total_models_kb": 150.5
   },
   "model_1_pawpularity": {
     "data_source": "CI/Bootstrap PetFinder-schema synthetic (2,400 rows)",
     "n_rows": 2400,
-    "train_seconds": 0.59,
+    "train_seconds": 0.48,
     "cv_scheme": "5-Fold KFold",
     "benchmarks": [
       {
@@ -80,7 +80,7 @@
     "n_rows": 3600,
     "n_unique_rescuers": 412,
     "longstay_base_rate": 0.2711,
-    "train_seconds": 1.13,
+    "train_seconds": 0.94,
     "cv_scheme": "5-Fold StratifiedGroupKFold(RescuerID)",
     "benchmarks": [
       {
@@ -200,29 +200,29 @@
   "model_3_antibot": {
     "data_source": "Documented Synthetic Telemetry Benchmark (24,000 sessions: 88% organic MY/SG, 12% headless + click-farm + stealth replay)",
     "n_rows": 24000,
-    "train_seconds": 0.89,
+    "train_seconds": 0.78,
     "cv_scheme": "75/25 Temporal Holdout",
     "benchmarks": [
       {
         "model": "Rule-Only Heuristic (webdriver/IP/burst)",
-        "roc_auc": 0.954,
-        "pr_auc": 0.9037
+        "roc_auc": 0.8753,
+        "pr_auc": 0.6472
       },
       {
         "model": "IsolationForest (Unsupervised)",
-        "roc_auc": 0.9989,
-        "pr_auc": 0.9925
+        "roc_auc": 0.9621,
+        "pr_auc": 0.8594
       },
       {
         "model": "LightGBM + Platt Calibrated (Deployed)",
-        "roc_auc": 1.0,
-        "pr_auc": 1.0,
-        "f1_at_0_5": 1.0,
-        "fpr_at_95pct_bot_recall": 0.0
+        "roc_auc": 0.9983,
+        "pr_auc": 0.9926,
+        "f1_at_0_5": 0.9683,
+        "fpr_at_95pct_bot_recall": 0.0008
       }
     ],
-    "rm_fraud_saved_per_10k_shares": 2400.0,
-    "max_python_json_parity_error": 0.0
+    "rm_fraud_saved_per_10k_shares": 2288.0,
+    "max_python_json_parity_error": 5e-08
   },
   "unit_economics_per_1k_mau": {
     "mau_baseline": 1000,
